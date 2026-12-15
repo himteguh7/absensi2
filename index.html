@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Absensi Digital - Google Theme</title>
+    
+    <!-- Google Fonts & Material Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* ================= GOOGLE MATERIAL DESIGN SYSTEM ================= */
+        :root {
+            --google-blue: #1a73e8;
+            --google-blue-hover: #1765cc;
+            --google-red: #ea4335;
+            --google-red-hover: #d93025;
+            --google-green: #34a853;
+            --google-yellow: #fbbc04;
+            
+            --bg-body: #f8f9fa;
+            --bg-surface: #ffffff;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --border-color: #dadce0;
+            
+            --shadow-1: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            --shadow-2: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+            --shadow-3: 0 4px 8px 0 rgba(60,64,67,0.3), 0 6px 20px 4px rgba(60,64,67,0.15);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --radius-full: 50%;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-body); color: var(--text-primary); min-height: 100vh; line-height: 1.5; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; font-size: 24px; }
+
+        /* ================= TOAST ================= */
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; }
+        .toast { background: #202124; color: white; padding: 14px 20px; border-radius: var(--radius-sm); box-shadow: var(--shadow-2); display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; animation: slideDown 0.3s ease forwards; }
+        .toast.success .material-symbols-outlined { color: var(--google-green); }
+        .toast.error .material-symbols-outlined { color: var(--google-red); }
+        .toast.info .material-symbols-outlined { color: var(--google-blue); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= LOGIN ================= */
+        .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg-body); }
+        .login-card { background: var(--bg-surface); width: 100%; max-width: 420px; padding: 40px 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); border: 1px solid var(--border-color); }
+        .login-header { text-align: center; margin-bottom: 30px; }
+        .login-header h1 { color: var(--text-primary); font-size: 26px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .login-header p { color: var(--text-secondary); font-size: 14px; }
+        
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+        .form-control { width: 100%; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 15px; transition: all 0.2s ease; background: var(--bg-surface); color: var(--text-primary); }
+        .form-control:focus { outline: none; border: 2px solid var(--google-blue); padding: 13px 15px; }
+        
+        .btn { padding: 12px 24px; border: none; border-radius: 100px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-primary { background-color: var(--google-blue); color: white; width: 100%; }
+        .btn-primary:hover { background-color: var(--google-blue-hover); box-shadow: var(--shadow-1); }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--google-blue); }
+        .btn-outline:hover { background: rgba(26, 115, 232, 0.04); }
+        .btn-danger { background-color: var(--google-red); color: white; }
+        .btn-danger:hover { background-color: var(--google-red-hover); box-shadow: var(--shadow-1); }
+        .btn-success { background-color: var(--google-green); color: white; }
+        .btn-success:hover { background-color: #2d9249; box-shadow: var(--shadow-1); }
+        
+        .login-footer { margin-top: 25px; font-size: 12px; text-align: center; color: var(--text-secondary); background: #f1f3f4; padding: 15px; border-radius: var(--radius-sm); }
+
+        /* ================= LAYOUT ================= */
+        #app-container { display: none; }
+        .desktop-layout { display: none; padding: 30px; max-width: 1200px; margin: 0 auto; }
+        
+        .mobile-app { width: 100%; max-width: 430px; background: var(--bg-body); min-height: 100vh; margin: 0 auto; position: relative; overflow-x: hidden; }
+        @media (min-width: 768px) {
+            .mobile-app { box-shadow: var(--shadow-3); border-radius: var(--radius-lg); margin: 40px auto; min-height: 800px; height: 800px; overflow-y: auto; border: 1px solid var(--border-color); }
+        }
+
+        /* ================= SUPERADMIN ================= */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); padding: 16px 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-1); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        .nav-brand { font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 10px; }
+        .nav-brand .material-symbols-outlined { color: var(--google-blue); font-size: 28px; }
+        .nav-user { display: flex; align-items: center; gap: 15px; font-size: 14px; font-weight: 500; flex-wrap: wrap; }
+        
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--bg-surface); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-1); border: 1px solid var(--border-color); position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+        .stat-card.hadir::before { background: var(--google-green); }
+        .stat-card.izin::before { background: var(--google-blue); }
+        .stat-card.cuti::before { background: #a142f4; }
+        .stat-card.pending::before { background: var(--google-yellow); }
+        .stat-value { font-size: 28px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+        .stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-top: 4px; }
+
+        .actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .action-card { background: var(--bg-surface); padding: 20px 15px; border-radius: var(--radius-md); box-shadow: var(--shadow-1); text-align: center; cursor: pointer; transition: all 0.2s ease; border: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; }
+        .action-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); background: #f8f9fa; }
+        .action-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-bottom: 12px; }
+        .action-icon .material-symbols-outlined { font-size: 24px; }
+        .action-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .action-desc { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+        .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .card { background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-1); border: 1px solid var(--border-color); }
+        
+        .chart-wrapper { display: flex; align-items: center; gap: 24px; }
+        .donut { width: 120px; height: 120px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: background 0.5s ease; }
+        .donut-inner { width: 90px; height: 90px; background: var(--bg-surface); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: inset 0 0 0 1px var(--border-color); }
+        .donut-inner h3 { font-size: 24px; font-weight: 800; color: var(--text-primary); }
+        .donut-inner p { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+        
+        .legend-list { list-style: none; width: 100%; }
+        .legend-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; font-weight: 500; }
+        .legend-label { display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.hadir { background: var(--google-green); } .dot.izin { background: var(--google-blue); } .dot.cuti { background: #a142f4; }
+
+        .activity-list { list-style: none; }
+        .activity-item { display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; background: #f1f3f4; flex-shrink: 0; }
+        .activity-icon .material-symbols-outlined { font-size: 20px; color: var(--text-secondary); }
+        .activity-details { flex: 1; }
+        .activity-title { font-size: 14px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .activity-desc { font-size: 12px; color: var(--text-secondary); }
+        
+        .badge { font-size: 10px; padding: 2px 8px; border-radius: 100px; font-weight: 600; text-transform: uppercase; }
+        .badge.hadir { background: #e6f4ea; color: var(--google-green); }
+        .badge.izin { background: #e8f0fe; color: var(--google-blue); }
+        .badge.pending { background: #fef7e0; color: #b06000; }
+        .badge.tolak { background: #fce8e6; color: var(--google-red); }
+
+        /* ================= USER MOBILE ================= */
+        .user-header { background: var(--google-blue); padding: 24px 20px; border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg); color: white; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-1); }
+        .user-profile { display: flex; align-items: center; gap: 16px; }
+        .avatar { width: 50px; height: 50px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; border: 2px solid rgba(255,255,255,0.5); overflow: hidden; flex-shrink: 0; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .user-greeting h4 { font-size: 13px; font-weight: 400; opacity: 0.9; margin-bottom: 2px; }
+        .user-greeting h2 { font-size: 18px; font-weight: 700; }
+        
+        .header-btns { display: flex; gap: 8px; }
+        .btn-icon { background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.2s; }
+        .btn-icon:hover { background: rgba(255,255,255,0.25); }
+        
+        .btn-logout-custom { background-color: var(--google-red); border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(234, 67, 53, 0.4); }
+        .btn-logout-custom:hover { background-color: var(--google-red-hover); transform: scale(1.05); }
+        .btn-logout-custom svg { width: 20px; height: 20px; fill: white; }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px 20px; }
+        .menu-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s; }
+        .menu-item:hover { transform: translateY(-2px); }
+        .menu-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; justify-content: center; align-items: center; background: var(--bg-surface); box-shadow: var(--shadow-1); border: 1px solid var(--border-color); }
+        .menu-icon .material-symbols-outlined { font-size: 28px; }
+        .menu-icon.blue .material-symbols-outlined { color: var(--google-blue); }
+        .menu-icon.yellow .material-symbols-outlined { color: var(--google-yellow); }
+        .menu-icon.green .material-symbols-outlined { color: var(--google-green); }
+        .menu-icon.purple .material-symbols-outlined { color: #a142f4; }
+        .menu-label { font-size: 12px; font-weight: 600; color: var(--text-primary); text-align: center; }
+
+        .absen-card { margin: 0 20px 24px; background: var(--bg-surface); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-1); border: 1px solid var(--border-color); }
+        .date-info { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .date-info strong { color: var(--text-primary); }
+        .status-banner { display: none; background: #fef7e0; color: #b06000; padding: 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 16px; border: 1px solid #fde293; }
+        .time-rec { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+
+        #map-container { width: 100%; height: 150px; border-radius: var(--radius-sm); margin-bottom: 20px; background-color: #e5e5e5; overflow: hidden; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; position: relative; }
+        #map-container iframe { width: 100%; height: 100%; border: none; filter: grayscale(20%); }
+        .map-loading { position: absolute; font-size: 12px; color: var(--text-secondary); }
+
+        .absen-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .time-display { display: flex; align-items: center; gap: 12px; }
+        .time-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+        .time-icon.in { background: #e8f0fe; color: var(--google-blue); }
+        .time-icon.out { background: #fce8e6; color: var(--google-red); }
+        .time-text { display: flex; flex-direction: column; }
+        .time-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+        .time-val { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+        .time-val.empty { color: var(--border-color); letter-spacing: 2px; }
+
+        .btn-action { padding: 10px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s ease; width: 130px; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .btn-action.in { background: var(--google-blue); color: white; }
+        .btn-action.in:hover:not(:disabled) { background: var(--google-blue-hover); box-shadow: var(--shadow-1); }
+        .btn-action.out { background: #f1f3f4; color: var(--text-secondary); }
+        .btn-action.out.active { background: var(--google-red); color: white; }
+        .btn-action:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .loc-status { font-size: 11px; color: var(--text-secondary); text-align: center; margin-top: 16px; background: #f8f9fa; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); }
+
+        /* ================= CAMERA MODAL ================= */
+        #modal-face { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(32, 33, 36, 0.85); z-index: 2000; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .face-box { width: 280px; height: 280px; border-radius: 50%; border: 4px solid var(--google-blue); position: relative; overflow: hidden; background: #000; margin-bottom: 24px; box-shadow: 0 0 30px rgba(26, 115, 232, 0.4); }
+        #video-feed { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .face-text { color: white; font-size: 16px; font-weight: 500; margin-bottom: 24px; text-align: center; }
+        .btn-cancel-face { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 10px 24px; border-radius: 100px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        .btn-cancel-face:hover { background: rgba(255,255,255,0.2); }
+        .btn-cancel-face:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ================= MODALS ================= */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(32, 33, 36, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: var(--bg-surface); width: 100%; max-width: 800px; max-height: 90vh; border-radius: var(--radius-lg); box-shadow: var(--shadow-3); display: flex; flex-direction: column; animation: modalSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes modalSlideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-header { padding: 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .btn-close { background: transparent; border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--text-secondary); transition: background 0.2s; }
+        .btn-close:hover { background: #f1f3f4; color: var(--text-primary); }
+        .modal-body { padding: 24px; overflow-y: auto; }
+
+        #modal-logout .modal-content { max-width: 380px; text-align: center; padding: 32px 24px; }
+        .logout-icon-big { margin: 0 auto 20px; width: 64px; height: 64px; background: #fce8e6; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+        .logout-icon-big .material-symbols-outlined { font-size: 32px; color: var(--google-red); }
+        .logout-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary); }
+        .logout-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; }
+        .logout-actions { display: flex; gap: 12px; justify-content: center; }
+        .logout-actions .btn { flex: 1; padding: 12px; }
+
+        /* ================= KALENDER ================= */
+        .calendar-container { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
+        .cal-day-name { font-weight: 600; font-size: 12px; color: var(--text-secondary); padding: 10px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+        .cal-day-name.weekend { color: var(--google-red); }
+        .cal-day { padding: 12px 8px; border-radius: var(--radius-sm); font-size: 15px; background: #fff; min-height: 80px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; position: relative; border: 1px solid var(--border-color); cursor: pointer; transition: all 0.2s; }
+        .cal-day:hover { box-shadow: var(--shadow-1); border-color: var(--google-blue); }
+        .cal-day.empty { background: #f8f9fa; border: 1px dashed var(--border-color); cursor: default; box-shadow: none; }
+        .cal-day.today { border: 2px solid var(--google-blue); background: #e8f0fe; font-weight: 700; color: var(--google-blue); }
+        .cal-day.holiday { background: #fce8e6; border-color: #fad2cf; color: var(--google-red); }
+        .cal-day .date-num { font-weight: 700; margin-bottom: 4px; }
+        .cal-day .holiday-text { font-size: 10px; line-height: 1.2; font-weight: 500; color: var(--google-red); margin-top: 2px; }
+        .cal-markers { position: absolute; bottom: 8px; left: 8px; display: flex; gap: 4px; }
+        .cal-dot { width: 8px; height: 8px; border-radius: 50%; }
+        
+        .cal-legend { display: flex; gap: 16px; justify-content: center; margin-top: 24px; font-size: 12px; color: var(--text-secondary); }
+        .cal-legend-item { display: flex; align-items: center; gap: 6px; }
+        .calendar-header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .calendar-controls { display: flex; gap: 8px; }
+        .btn-cal-ctrl { padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: white; cursor: pointer; font-weight: 500; font-size: 14px; transition: all 0.2s; }
+        .btn-cal-ctrl:hover { background: #f8f9fa; }
+        .btn-cal-ctrl.active { background: var(--google-blue); color: white; border-color: var(--google-blue); }
+        
+        .cal-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+        .cal-stat-card { background: #f8f9fa; padding: 16px; border-radius: var(--radius-sm); text-align: center; border: 1px solid var(--border-color); }
+        .cal-stat-val { font-size: 24px; font-weight: 800; }
+        .cal-stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; margin-top: 4px; }
+
+        /* ================= TABLES ================= */
+        .table-responsive { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: #f8f9fa; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+        td { color: var(--text-primary); }
+        tr:last-child td { border-bottom: none; }
+
+        .filter-group { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-group input, .filter-group select { flex: 1; min-width: 150px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 13px; background: white; }
+        .filter-group input:focus, .filter-group select:focus { outline: none; border-color: var(--google-blue); border-width: 2px; padding: 9px 13px; }
+        
+        .action-buttons { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .foto-wajah-thumb { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); cursor: pointer; background: #e8f0fe; }
+        .foto-wajah-thumb:hover { transform: scale(1.1); }
+
+        /* ================= PRINT ================= */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
+            .modal-content { box-shadow: none; max-height: none; border: none; }
+            .modal-header, .filter-group, .action-buttons, .btn-close { display: none !important; }
+            #print-header { display: block !important; margin-bottom: 20px; text-align: center; }
+            table { border: 1px solid #000; }
+            th, td { border: 1px solid #000; padding: 8px; }
+            th { background: #f2f2f2 !important; -webkit-print-color-adjust: exact; }
+            .foto-wajah-thumb { width: 30px; height: 30px; }
+            #tabel-laporan-data th:last-child,
+            #tabel-laporan-data td:last-child { display: none !important; }
+        }
+
+        .text-center { text-align: center; } .mt-3 { margin-top: 16px; } .mb-3 { margin-bottom: 16px; }
+        .d-flex { display: flex; } .justify-between { justify-content: space-between; } .align-center { align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- CAMERA MODAL -->
+    <div id="modal-face">
+        <div class="face-box">
+            <video id="video-feed" autoplay playsinline></video>
+        </div>
+        <div class="face-text" id="face-text">Posisikan wajah Anda, lalu tekan tombol Ambil Foto</div>
+        <div style="display:flex; gap:12px; margin-top:8px;">
+            <button class="btn-cancel-face" onclick="batalScanWajah()">Batal</button>
+            <button id="btn-capture" class="btn-cancel-face" style="background: var(--google-blue); border-color: var(--google-blue);" onclick="ambilFotoSekarang()" disabled>
+                <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">photo_camera</span> Ambil Foto
+            </button>
+        </div>
+        <canvas id="canvas-capture" style="display: none;"></canvas>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="login-wrapper" id="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Absensi Digital</h1>
+                <p>Masuk ke akun Anda untuk melanjutkan</p>
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" class="form-control" placeholder="Masukkan username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" class="form-control" placeholder="Masukkan password">
+            </div>
+            <button class="btn btn-primary" onclick="prosesLogin()">Masuk Sistem</button>
+            
+            <div class="login-footer">
+                <strong>Akun Demo:</strong><br>
+                Superadmin: <code>superadmin</code> / <code>admin123</code><br>
+                User: <code>admin</code> / <code>12345</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app-container">
+        
+        <!-- SUPERADMIN DASHBOARD -->
+        <div class="desktop-layout" id="view-superadmin">
+            <div class="top-nav">
+                <div class="nav-brand">
+                    <span class="material-symbols-outlined">dashboard</span> SIABSEN
+                </div>
+                <div class="nav-user">
+                    <span>Halo, <strong id="sa-nama">Super Admin</strong></span>
+                    <button class="btn btn-outline" onclick="bukaEditProfil()" style="padding: 8px 16px; font-size: 13px;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">settings</span> Profil
+                    </button>
+                    <button class="btn btn-outline" onclick="konfirmasiLogout()" style="padding: 8px 16px; font-size: 13px; color: var(--google-red); border-color: var(--border-color);">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">logout</span> Logout
+                    </button>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-title">Statistik Bulan Ini</div>
+                <a href="#" style="font-size: 13px; color: var(--google-blue); text-decoration: none; font-weight: 600;" onclick="bukaModal('modal-laporan')">Lihat Laporan &rarr;</a>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card hadir"><div class="stat-value" id="stat-hadir">0</div><div class="stat-label">Hari Masuk</div></div>
+                <div class="stat-card izin"><div class="stat-value" id="stat-izin">0</div><div class="stat-label">Izin</div></div>
+                <div class="stat-card cuti"><div class="stat-value" id="stat-cuti">0</div><div class="stat-label">Sakit / Cuti</div></div>
+                <div class="stat-card pending"><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Pending Lembur</div></div>
+            </div>
+
+            <div class="section-header mt-3">
+                <div class="section-title">Aksi Cepat</div>
+            </div>
+            <div class="actions-grid">
+                <div class="action-card" onclick="bukaModal('modal-laporan')">
+                    <div class="action-icon" style="background: #e6f4ea; color: var(--google-green);"><span class="material-symbols-outlined">description</span></div>
+                    <div class="action-title">Laporan</div>
+                    <div class="action-desc">Absen & Cetak</div>
+                </div>
+                <div class="action-card" onclick="bukaModal('modal-kelola-user')">
+                    <div class="action-icon" style="background: #e8f0fe; color: var(--google-blue);"><span class="material-symbols-outlined">group</span></div>
+                    <div class="action-title">Kelola User</div>
+                    <div class="action-desc">Tambah / Hapus</div>
+                </div>
+                <div class="action-card" onclick="bukaModal('modal-lembur')">
+                    <div class="action-icon" style="background: #fef7e0; color: #b06000;"><span class="material-symbols-outlined">timer</span></div>
+                    <div class="action-title">Lembur</div>
+                    <div class="action-desc">Persetujuan</div>
+                </div>
+                <div class="action-card" onclick="bukaModal('modal-kalender')">
+                    <div class="action-icon" style="background: #f3e8fd; color: #a142f4;"><span class="material-symbols-outlined">calendar_month</span></div>
+                    <div class="action-title">Kalender</div>
+                    <div class="action-desc">Jadwal & Libur</div>
+                </div>
+            </div>
+
+            <div class="bottom-grid mt-3">
+                <div class="card">
+                    <div class="section-title mb-3">Tingkat Kehadiran</div>
+                    <div class="chart-wrapper">
+                        <div class="donut" id="donut-chart">
+                            <div class="donut-inner">
+                                <h3 id="persen-kehadiran">0%</h3>
+                                <p>Hadir</p>
+                            </div>
+                        </div>
+                        <ul class="legend-list">
+                            <li class="legend-item"><div class="legend-label"><div class="dot hadir"></div> Masuk</div><strong id="leg-hadir">0</strong></li>
+                            <li class="legend-item"><div class="legend-label"><div class="dot izin"></div> Izin</div><strong id="leg-izin">0</strong></li>
+                            <li class="legend-item"><div class="legend-label"><div class="dot cuti"></div> Sakit/Cuti</div><strong id="leg-cuti">0</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-3">
+                        <div class="section-title">Aktivitas Terbaru</div>
+                        <a href="#" style="font-size: 13px; color: var(--google-blue); text-decoration: none; font-weight: 600;" onclick="bukaModal('modal-laporan')">Semua</a>
+                    </div>
+                    <ul class="activity-list" id="aktivitas-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER MOBILE DASHBOARD -->
+        <div class="mobile-app" id="view-user-mobile">
+            
+            <div id="user-view-dashboard">
+                <div class="user-header">
+                    <div class="user-profile">
+                        <div class="avatar" id="user-avatar"><span class="material-symbols-outlined" style="font-size: 28px;">person</span></div>
+                        <div class="user-greeting">
+                            <h4>Selamat Datang,</h4>
+                            <h2 id="user-nama">User</h2>
+                        </div>
+                    </div>
+                    <div class="header-btns">
+                        <button class="btn-icon" onclick="bukaEditProfil()" title="Edit Profil"><span class="material-symbols-outlined">settings</span></button>
+                        <button class="btn-logout-custom" onclick="konfirmasiLogout()" title="Logout">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="menu-grid">
+                    <div class="menu-item" onclick="bukaRiwayatKehadiran()">
+                        <div class="menu-icon blue"><span class="material-symbols-outlined">menu_book</span></div>
+                        <div class="menu-label">Kehadiran</div>
+                    </div>
+                    <div class="menu-item" onclick="bukaPengajuanIzin()">
+                        <div class="menu-icon yellow"><span class="material-symbols-outlined">edit_document</span></div>
+                        <div class="menu-label">Izin/Sakit</div>
+                    </div>
+                    <div class="menu-item" onclick="bukaPengajuanLembur()">
+                        <div class="menu-icon green"><span class="material-symbols-outlined">more_time</span></div>
+                        <div class="menu-label">Lembur</div>
+                    </div>
+                    <div class="menu-item" onclick="bukaModal('modal-kalender')">
+                        <div class="menu-icon purple"><span class="material-symbols-outlined">calendar_month</span></div>
+                        <div class="menu-label">Kalender</div>
+                    </div>
+                </div>
+
+                <div class="absen-card">
+                    <div class="date-info">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">today</span>
+                        <strong>Hari ini</strong> &bull; <span id="tanggal-sekarang"></span>
+                    </div>
+                    <div class="status-banner" id="box-status-izin">Status Anda: <span id="text-status-izin"></span></div>
+                    <div class="time-rec" id="rekomendasi-waktu">Batas Check-In: 05:00 - 22:00 WIB</div>
+
+                    <div id="map-container"><div class="map-loading">Memuat peta...</div></div>
+
+                    <div class="absen-row">
+                        <div class="time-display">
+                            <div class="time-icon in"><span class="material-symbols-outlined">login</span></div>
+                            <div class="time-text">
+                                <span class="time-label">Masuk</span>
+                                <span class="time-val empty" id="waktu-masuk">--:--</span>
+                            </div>
+                        </div>
+                        <button class="btn-action in" id="btn-masuk" onclick="mulaiAmbilFoto('masuk')">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">photo_camera</span> CHECK IN
+                        </button>
+                    </div>
+
+                    <div class="absen-row">
+                        <div class="time-display">
+                            <div class="time-icon out"><span class="material-symbols-outlined">logout</span></div>
+                            <div class="time-text">
+                                <span class="time-label">Pulang</span>
+                                <span class="time-val empty" id="waktu-pulang">--:--</span>
+                            </div>
+                        </div>
+                        <button class="btn-action out" id="btn-pulang" onclick="mulaiAmbilFoto('pulang')" disabled>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">photo_camera</span> CHECK OUT
+                        </button>
+                    </div>
+                    
+                    <div class="loc-status" id="status-lokasi">📍 Mendapatkan lokasi GPS...</div>
+                </div>
+            </div>
+
+            <!-- Riwayat Kehadiran -->
+            <div class="mobile-app" id="view-riwayat-kehadiran" style="display: none; background: white;">
+                <div class="user-header" style="border-radius: 0; padding: 20px; justify-content: flex-start; gap: 16px; background: var(--google-blue);">
+                    <button onclick="kembaliKeDashboardUser()" style="background:none; border:none; color:white; cursor:pointer; display:flex;">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+                    <h2 style="font-size: 18px; font-weight: 700; color: white;">Riwayat Kehadiran</h2>
+                </div>
+                <div style="padding: 20px;">
+                    <div class="form-group">
+                        <label>Pilih Bulan</label>
+                        <input type="month" id="filter-bulan-user" class="form-control" onchange="renderRiwayatKehadiranUser()">
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Tanggal</th><th>Status</th><th>Foto</th><th>Masuk</th><th>Pulang</th></tr></thead>
+                            <tbody id="tabel-riwayat-user"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Izin -->
+            <div class="mobile-app" id="view-pengajuan-izin" style="display: none; background: white;">
+                <div class="user-header" style="border-radius: 0; padding: 20px; justify-content: flex-start; gap: 16px; background: var(--google-yellow);">
+                    <button onclick="kembaliKeDashboardUser()" style="background:none; border:none; color:white; cursor:pointer; display:flex;">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+                    <h2 style="font-size: 18px; font-weight: 700; color: white;">Pengajuan Izin / Sakit</h2>
+                </div>
+                <div style="padding: 24px;">
+                    <div class="form-group">
+                        <label>Jenis Pengajuan</label>
+                        <select id="izin-jenis" class="form-control"><option value="Sakit">Sakit</option><option value="Izin">Izin</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal</label>
+                        <input type="date" id="izin-tanggal" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Keterangan / Alasan</label>
+                        <textarea id="izin-keterangan" class="form-control" rows="4" placeholder="Tuliskan alasan Anda..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="kirimPengajuan()" style="width: 100%;">Kirim Pengajuan</button>
+                </div>
+            </div>
+
+            <!-- Form Lembur -->
+            <div class="mobile-app" id="view-pengajuan-lembur" style="display: none; background: white;">
+                <div class="user-header" style="border-radius: 0; padding: 20px; justify-content: flex-start; gap: 16px; background: var(--google-green);">
+                    <button onclick="kembaliKeDashboardUser()" style="background:none; border:none; color:white; cursor:pointer; display:flex;">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+                    <h2 style="font-size: 18px; font-weight: 700; color: white;">Pengajuan Lembur</h2>
+                </div>
+                <div style="padding: 24px;">
+                    <div class="form-group">
+                        <label>Tanggal Lembur</label>
+                        <input type="date" id="lembur-tanggal" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Durasi (Jam)</label>
+                        <input type="number" id="lembur-durasi" class="form-control" placeholder="Contoh: 2">
+                    </div>
+                    <div class="form-group">
+                        <label>Pekerjaan yang Diselesaikan</label>
+                        <textarea id="lembur-keterangan" class="form-control" rows="4" placeholder="Contoh: Maintenance server utama..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="kirimPengajuanLembur()" style="width: 100%;">Kirim Pengajuan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    
+    <div class="modal-overlay" id="modal-logout">
+        <div class="modal-content">
+            <div class="logout-icon-big"><span class="material-symbols-outlined">logout</span></div>
+            <div class="logout-title">Konfirmasi Logout</div>
+            <div class="logout-desc">Apakah Anda yakin ingin keluar dari aplikasi absensi ini?</div>
+            <div class="logout-actions">
+                <button class="btn btn-outline" onclick="tutupModal('modal-logout')">Batal</button>
+                <button class="btn btn-danger" onclick="prosesLogout()">Ya, Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-edit-profil">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <div class="modal-title">Edit Profil</div>
+                <button class="btn-close" onclick="tutupModal('modal-edit-profil')"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <div id="preview-avatar" style="width: 80px; height: 80px; border-radius: 50%; background: #f1f3f4; margin: 0 auto 16px; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 1px solid var(--border-color);">
+                        <span class="material-symbols-outlined" style="font-size: 40px; color: var(--text-secondary);">person</span>
+                    </div>
+                    <label for="upload-foto" class="btn btn-outline" style="display: inline-flex; padding: 8px 16px; font-size: 13px; cursor: pointer;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">photo_camera</span> Ganti Foto Profil
+                    </label>
+                    <input type="file" id="upload-foto" accept="image/*" style="display: none;" onchange="previewFotoProfil(this)">
+                </div>
+                <div class="form-group"><label>Nama Lengkap</label><input type="text" id="edit-nama" class="form-control"></div>
+                <div class="form-group"><label>Username</label><input type="text" id="edit-username" class="form-control"></div>
+                <div class="form-group"><label>Password Baru (Opsional)</label><input type="password" id="edit-password" class="form-control" placeholder="Kosongkan jika tidak diganti"></div>
+                <button class="btn btn-primary" onclick="simpanProfil()" style="width: 100%; margin-top: 10px;">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-kelola-user">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Kelola Pengguna</div>
+                <button class="btn-close" onclick="tutupModal('modal-kelola-user')"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div style="background: #f8f9fa; padding: 24px; border-radius: var(--radius-sm); margin-bottom: 24px; border: 1px solid var(--border-color);">
+                    <h4 style="font-size: 15px; margin-bottom: 16px; font-weight: 600; color: var(--text-primary);">Tambah Pengguna Baru</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <input type="text" id="new-nama" class="form-control" placeholder="Nama Lengkap">
+                        <input type="text" id="new-username" class="form-control" placeholder="Username">
+                        <input type="password" id="new-password" class="form-control" placeholder="Password">
+                        <select id="new-role" class="form-control">
+                            <option value="user">User Biasa</option>
+                            <option value="superadmin">Superadmin</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="tambahUser()" style="margin-top: 16px; width: auto; padding: 10px 24px;">Simpan Pengguna</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Aksi</th></tr></thead>
+                        <tbody id="tabel-user-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-laporan">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <div class="modal-title">Laporan Kehadiran</div>
+                <button class="btn-close" onclick="tutupModal('modal-laporan')"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="filter-group">
+                    <select id="filter-user" class="form-control"><option value="all">Semua User</option></select>
+                    <input type="date" id="filter-start" class="form-control">
+                    <input type="date" id="filter-end" class="form-control">
+                    <select id="filter-status" class="form-control">
+                        <option value="all">Semua Status</option>
+                        <option value="Hadir">Hadir</option>
+                        <option value="Sakit">Sakit</option>
+                        <option value="Izin">Izin</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="renderLaporan()" style="width: auto; border-radius: var(--radius-sm);">Filter</button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-outline" onclick="cetakPDF()" style="border-radius: var(--radius-sm); color: var(--text-primary);">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">print</span> Cetak PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="downloadCSV()" style="border-radius: var(--radius-sm);">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">download</span> Unduh CSV
+                    </button>
+                </div>
+
+                <div id="print-area" class="table-responsive">
+                    <div style="text-align:center; margin-bottom:20px; display:none;" id="print-header">
+                        <h3 style="margin-bottom: 5px;">LAPORAN KEHADIRAN PEGAWAI</h3>
+                        <p id="print-periode" style="font-size: 13px; color: var(--text-secondary);"></p>
+                    </div>
+                    <table id="tabel-laporan-data">
+                        <thead>
+                            <tr><th>Tanggal</th><th>Nama</th><th>Foto</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Keterangan</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody id="tabel-laporan-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-lembur">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Persetujuan Lembur</div>
+                <button class="btn-close" onclick="tutupModal('modal-lembur')"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Tanggal</th><th>Nama</th><th>Durasi</th><th>Pekerjaan</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="tabel-lembur-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-kalender">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <div class="modal-title">Kalender Kehadiran</div>
+                <button class="btn-close" onclick="tutupModal('modal-kalender')"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="calendar-header-actions">
+                    <div class="calendar-controls">
+                        <button class="btn-cal-ctrl" onclick="ubahBulanKalender(-1)"><span class="material-symbols-outlined">chevron_left</span></button>
+                        <div style="font-size: 20px; font-weight: 700; min-width: 150px; text-align: center;" id="kalender-bulan-tahun">Januari 2026</div>
+                        <button class="btn-cal-ctrl" onclick="ubahBulanKalender(1)"><span class="material-symbols-outlined">chevron_right</span></button>
+                    </div>
+                    <div class="calendar-controls">
+                        <button class="btn-cal-ctrl" onclick="resetKalenderBulanIni()">Hari Ini</button>
+                    </div>
+                </div>
+
+                <div class="calendar-container" id="calendar-grid">
+                    <div class="cal-day-name">SEN</div><div class="cal-day-name">SEL</div><div class="cal-day-name">RAB</div>
+                    <div class="cal-day-name">KAM</div><div class="cal-day-name">JUM</div><div class="cal-day-name weekend">SAB</div><div class="cal-day-name weekend">MIN</div>
+                </div>
+
+                <div class="cal-legend">
+                    <div class="cal-legend-item"><div class="cal-dot" style="background: var(--google-green);"></div> Masuk</div>
+                    <div class="cal-legend-item"><div class="cal-dot" style="background: var(--google-blue);"></div> Izin</div>
+                    <div class="cal-legend-item"><div class="cal-dot" style="background: #a142f4;"></div> Cuti</div>
+                    <div class="cal-legend-item"><div class="cal-dot" style="background: var(--google-yellow);"></div> Sakit</div>
+                    <div class="cal-legend-item"><div class="cal-dot" style="background: var(--google-red);"></div> Libur</div>
+                </div>
+
+                <div class="cal-stats-grid">
+                    <div class="cal-stat-card"><div class="cal-stat-val" id="cal-stat-masuk" style="color: var(--google-green);">0</div><div class="cal-stat-label">Masuk</div></div>
+                    <div class="cal-stat-card"><div class="cal-stat-val" id="cal-stat-izin" style="color: var(--google-blue);">0</div><div class="cal-stat-label">Izin</div></div>
+                    <div class="cal-stat-card"><div class="cal-stat-val" id="cal-stat-cuti" style="color: #a142f4;">0</div><div class="cal-stat-label">Cuti</div></div>
+                    <div class="cal-stat-card"><div class="cal-stat-val" id="cal-stat-sakit" style="color: var(--google-yellow);">0</div><div class="cal-stat-label">Sakit</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= SUPABASE CONFIG =================
+        // ⚠️ GANTI DENGAN KREDENSIAL PROJECT SUPABASE ANDA
+        const SUPABASE_URL = 'https://xxxxx.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
+
+        const { createClient } = window.supabase;
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ================= UTILITIES =================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = 'info';
+            if(type === 'success') icon = 'check_circle';
+            if(type === 'error') icon = 'error';
+            toast.innerHTML = `<span class="material-symbols-outlined">${icon}</span> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideDown 0.3s ease reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ================= DATA HELPERS (SUPABASE) =================
+        async function getUsers() {
+            const { data, error } = await supabase.from('users').select('*').order('id');
+            if (error) { console.error('getUsers:', error); return []; }
+            return data || [];
+        }
+
+        function mapLaporan(l) {
+            return {
+                id: l.id,
+                tanggal: l.tanggal,
+                username: l.username,
+                nama: l.nama,
+                status: l.status,
+                jamMasuk: l.jam_masuk,
+                jamPulang: l.jam_pulang,
+                keterangan: l.keterangan,
+                foto: l.foto
+            };
+        }
+
+        async function getLaporan() {
+            const { data, error } = await supabase.from('laporan').select('*').order('tanggal', { ascending: false });
+            if (error) { console.error('getLaporan:', error); return []; }
+            return (data || []).map(mapLaporan);
+        }
+
+        async function getLembur() {
+            const { data, error } = await supabase.from('lembur').select('*').order('tanggal', { ascending: false });
+            if (error) { console.error('getLembur:', error); return []; }
+            return data || [];
+        }
+
+        const hariLiburNasional = {
+            "2024-01-01": "Tahun Baru", "2024-02-08": "Isra Mi'raj", "2024-02-10": "Imlek", "2024-03-11": "Nyepi", "2024-03-29": "Wafat Isa", "2024-04-10": "Idul Fitri", "2024-04-11": "Idul Fitri", "2024-05-01": "Hari Buruh", "2024-05-09": "Kenaikan Isa", "2024-05-23": "Waisak", "2024-06-01": "Pancasila", "2024-06-17": "Idul Adha", "2024-07-07": "Tahun Baru Islam", "2024-08-17": "Kemerdekaan", "2024-09-16": "Maulid Nabi", "2024-12-25": "Natal",
+            "2025-01-01": "Tahun Baru", "2025-01-27": "Isra Mi'raj", "2025-01-29": "Imlek", "2025-03-29": "Nyepi", "2025-03-31": "Idul Fitri", "2025-04-01": "Idul Fitri", "2025-04-18": "Wafat Isa", "2025-05-01": "Hari Buruh", "2025-05-12": "Kenaikan Isa", "2025-05-13": "Waisak", "2025-05-29": "Kenaikan Isa", "2025-06-01": "Pancasila", "2025-06-06": "Idul Adha", "2025-06-27": "Tahun Baru Islam", "2025-08-17": "Kemerdekaan", "2025-09-05": "Maulid Nabi", "2025-12-25": "Natal",
+            "2026-01-01": "Tahun Baru", "2026-01-16": "Isra Mi'raj", "2026-02-17": "Imlek", "2026-03-19": "Nyepi", "2026-03-20": "Idul Fitri", "2026-03-21": "Idul Fitri", "2026-04-03": "Wafat Isa", "2026-05-01": "Hari Buruh", "2026-05-14": "Kenaikan Isa", "2026-05-31": "Waisak", "2026-06-01": "Pancasila", "2026-05-27": "Idul Adha", "2026-06-16": "Tahun Baru Islam", "2026-08-17": "Kemerdekaan", "2026-08-25": "Maulid Nabi", "2026-12-25": "Natal"
+        };
+
+        // ================= AUTH =================
+        window.onload = async function() {
+            if (localStorage.getItem("isLoggedIn") === "true") {
+                await tampilkanAplikasi(true);
+            } else {
+                document.getElementById('login-page').style.display = 'flex';
+                document.getElementById('app-container').style.display = 'none';
+            }
+        };
+
+        async function prosesLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showToast("Username dan password harus diisi!", 'error');
+                return;
+            }
+
+            const { data, error } = await supabase
+                .from('users')
+                .select('*')
+                .eq('username', username)
+                .eq('password', password)
+                .maybeSingle();
+
+            if (error) {
+                showToast("Gagal terhubung ke server!", 'error');
+                console.error(error);
+                return;
+            }
+            if (!data) {
+                showToast("Username atau password salah!", 'error');
+                return;
+            }
+
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("currentUser", JSON.stringify(data));
+
+            document.getElementById('login-page').style.display = 'none';
+            await tampilkanAplikasi(false);
+            showToast(`Selamat datang, ${data.nama}!`, 'success');
+        }
+
+        function konfirmasiLogout() { bukaModal('modal-logout'); }
+
+        function prosesLogout() {
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("currentUser");
+            location.reload();
+        }
+
+        async function tampilkanAplikasi(isReload) {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+
+            if (user.role === 'superadmin') {
+                document.getElementById('view-superadmin').style.display = 'block';
+                document.getElementById('view-user-mobile').style.display = 'none';
+                document.getElementById('sa-nama').innerText = user.nama;
+                await renderDashboardSuperadmin();
+
+                const filterUser = document.getElementById('filter-user');
+                const users = await getUsers();
+                filterUser.innerHTML = '<option value="all">Semua User</option>';
+                users.forEach(u => { filterUser.innerHTML += `<option value="${u.username}">${u.nama}</option>`; });
+            } else {
+                document.getElementById('view-superadmin').style.display = 'none';
+                document.getElementById('view-user-mobile').style.display = 'block';
+                document.getElementById('user-nama').innerText = user.nama;
+
+                const avatarContainer = document.getElementById('user-avatar');
+                if (user.foto) {
+                    avatarContainer.innerHTML = `<img src="${user.foto}" alt="Avatar">`;
+                } else {
+                    avatarContainer.innerHTML = '<span class="material-symbols-outlined" style="font-size: 28px;">person</span>';
+                }
+
+                await inisialisasiUserMobile();
+            }
+        }
+
+        // ================= EDIT PROFIL =================
+        let tempFotoBase64 = "";
+
+        function bukaEditProfil() {
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+            document.getElementById('edit-nama').value = user.nama;
+            document.getElementById('edit-username').value = user.username;
+            document.getElementById('edit-password').value = '';
+
+            const preview = document.getElementById('preview-avatar');
+            tempFotoBase64 = user.foto || "";
+            if (user.foto) {
+                preview.innerHTML = `<img src="${user.foto}" style="width:100%; height:100%; object-fit:cover;">`;
+            } else {
+                preview.innerHTML = '<span class="material-symbols-outlined" style="font-size: 40px; color: var(--text-secondary);">person</span>';
+            }
+
+            bukaModal('modal-edit-profil');
+        }
+
+        function previewFotoProfil(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    tempFotoBase64 = e.target.result;
+                    const preview = document.getElementById('preview-avatar');
+                    preview.innerHTML = `<img src="${tempFotoBase64}" style="width:100%; height:100%; object-fit:cover;">`;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function simpanProfil() {
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const newNama = document.getElementById('edit-nama').value.trim();
+            const newUsername = document.getElementById('edit-username').value.trim();
+            const newPassword = document.getElementById('edit-password').value;
+
+            if (!newNama || !newUsername) {
+                showToast("Nama dan Username tidak boleh kosong!", "error");
+                return;
+            }
+
+            const users = await getUsers();
+            if (newUsername !== currentUser.username && users.some(u => u.username === newUsername)) {
+                showToast("Username sudah digunakan orang lain!", "error");
+                return;
+            }
+
+            const updateData = { nama: newNama, username: newUsername, foto: tempFotoBase64 };
+            if (newPassword) updateData.password = newPassword;
+
+            const { data, error } = await supabase
+                .from('users')
+                .update(updateData)
+                .eq('id', currentUser.id)
+                .select()
+                .single();
+
+            if (error) {
+                showToast("Gagal memperbarui profil!", "error");
+                console.error(error);
+                return;
+            }
+
+            localStorage.setItem("currentUser", JSON.stringify(data));
+
+            if (data.role === 'superadmin') {
+                document.getElementById('sa-nama').innerText = newNama;
+            } else {
+                document.getElementById('user-nama').innerText = newNama;
+                const avatarContainer = document.getElementById('user-avatar');
+                if (data.foto) {
+                    avatarContainer.innerHTML = `<img src="${data.foto}" alt="Avatar">`;
+                } else {
+                    avatarContainer.innerHTML = '<span class="material-symbols-outlined" style="font-size: 28px;">person</span>';
+                }
+            }
+
+            tutupModal('modal-edit-profil');
+            showToast("Profil berhasil diperbarui!", "success");
+        }
+
+        // ================= AMBIL FOTO (300x300, ~1KB) =================
+        let videoStream = null;
+        let aksiAbsen = '';
+        let fotoCaptureBase64 = '';
+
+        function mulaiAmbilFoto(aksi) {
+            aksiAbsen = aksi;
+            const modal = document.getElementById('modal-face');
+            const video = document.getElementById('video-feed');
+            const faceText = document.getElementById('face-text');
+            const btnCapture = document.getElementById('btn-capture');
+
+            modal.style.display = 'flex';
+            faceText.innerText = "Meminta akses kamera...";
+            btnCapture.disabled = true;
+            fotoCaptureBase64 = '';
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function (stream) {
+                        videoStream = stream;
+                        video.srcObject = stream;
+                        video.play();
+                        faceText.innerText = "Posisikan wajah Anda, lalu tekan tombol Ambil Foto";
+                        btnCapture.disabled = false;
+                    })
+                    .catch(function () {
+                        faceText.innerText = "Gagal mengakses kamera. Izinkan kamera untuk absen.";
+                        showToast("Akses kamera ditolak!", "error");
+                        setTimeout(() => { modal.style.display = 'none'; }, 2000);
+                    });
+            } else {
+                faceText.innerText = "Browser tidak mendukung kamera.";
+                setTimeout(() => { modal.style.display = 'none'; }, 2000);
+            }
+        }
+
+        function ambilFotoSekarang() {
+            const video = document.getElementById('video-feed');
+            const canvas = document.getElementById('canvas-capture');
+            const context = canvas.getContext('2d');
+
+            // Resolusi 300x300 px + kualitas JPEG 0.05 ≈ 1KB
+            canvas.width = 300;
+            canvas.height = 300;
+            context.drawImage(video, 0, 0, 300, 300);
+            fotoCaptureBase64 = canvas.toDataURL('image/jpeg', 0.05);
+
+            const sizeBytes = Math.round((fotoCaptureBase64.length * 3) / 4);
+            const sizeKB = (sizeBytes / 1024).toFixed(2);
+
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('modal-face').style.display = 'none';
+
+            showToast(`Foto berhasil diambil! (~${sizeKB} KB)`, "success");
+            setTimeout(() => {
+                if (aksiAbsen === 'masuk') prosesAbsenMasuk();
+                else if (aksiAbsen === 'pulang') prosesAbsenPulang();
+            }, 500);
+        }
+
+        function batalScanWajah() {
+            document.getElementById('modal-face').style.display = 'none';
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        async function prosesAbsenMasuk() {
+            const todayISO = new Date().toISOString().split('T')[0];
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+
+            const { data: existing } = await supabase
+                .from('laporan')
+                .select('id')
+                .eq('username', user.username)
+                .eq('tanggal', todayISO)
+                .maybeSingle();
+
+            if (existing) {
+                showToast("Anda sudah absen hari ini!", "error");
+                return;
+            }
+
+            if (hariLiburNasional[todayISO]) {
+                if (!confirm(`Hari ini Libur Nasional (${hariLiburNasional[todayISO]}). Tetap masuk?`)) return;
+            }
+
+            const waktu = getCurrentTime();
+            let ket = `Lat: ${window.lokasiLat().toFixed(4)}, Long: ${window.lokasiLong().toFixed(4)}`;
+            if (hariLiburNasional[todayISO]) ket += ` (Masuk di Hari Libur)`;
+
+            const { error } = await supabase.from('laporan').insert({
+                tanggal: todayISO,
+                username: user.username,
+                nama: user.nama,
+                status: 'Hadir',
+                jam_masuk: waktu,
+                jam_pulang: null,
+                keterangan: ket,
+                foto: fotoCaptureBase64
+            });
+
+            if (error) {
+                showToast("Gagal menyimpan absen!", "error");
+                console.error(error);
+                return;
+            }
+
+            showToast("Check-In Berhasil!", "success");
+            await inisialisasiUserMobile();
+        }
+
+        async function prosesAbsenPulang() {
+            const todayISO = new Date().toISOString().split('T')[0];
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+
+            const { error } = await supabase
+                .from('laporan')
+                .update({ jam_pulang: getCurrentTime() })
+                .eq('username', user.username)
+                .eq('tanggal', todayISO)
+                .eq('status', 'Hadir');
+
+            if (error) {
+                showToast("Gagal menyimpan check-out!", "error");
+                console.error(error);
+                return;
+            }
+
+            showToast("Check-Out Berhasil!", "success");
+            await inisialisasiUserMobile();
+        }
+
+        // ================= MODAL CONTROLS =================
+        async function bukaModal(id) {
+            document.getElementById(id).style.display = 'flex';
+            if (id === 'modal-kelola-user') await renderTabelUser();
+            if (id === 'modal-laporan') {
+                const now = new Date();
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                document.getElementById('filter-start').value = firstDay.toISOString().split('T')[0];
+                document.getElementById('filter-end').value = now.toISOString().split('T')[0];
+                await renderLaporan();
+            }
+            if (id === 'modal-lembur') await renderTabelLembur();
+            if (id === 'modal-kalender') await renderKalender();
+        }
+        function tutupModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // ================= SUPERADMIN =================
+        async function renderDashboardSuperadmin() {
+            const laporan = await getLaporan();
+            const lembur = await getLembur();
+
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            let hadir = 0, izin = 0, cutiSakit = 0;
+            laporan.forEach(l => {
+                const d = new Date(l.tanggal);
+                if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+                    if (l.status === 'Hadir') hadir++;
+                    else if (l.status === 'Izin') izin++;
+                    else if (l.status === 'Sakit' || l.status === 'Cuti') cutiSakit++;
+                }
+            });
+            const pending = lembur.filter(l => l.status === 'Pending').length;
+
+            document.getElementById('stat-hadir').innerText = hadir;
+            document.getElementById('stat-izin').innerText = izin;
+            document.getElementById('stat-cuti').innerText = cutiSakit;
+            document.getElementById('stat-pending').innerText = pending;
+
+            const totalHari = hadir + izin + cutiSakit;
+            let persenHadir = totalHari > 0 ? Math.round((hadir / totalHari) * 100) : 0;
+
+            document.getElementById('persen-kehadiran').innerText = `${persenHadir}%`;
+            document.getElementById('leg-hadir').innerText = hadir;
+            document.getElementById('leg-izin').innerText = izin;
+            document.getElementById('leg-cuti').innerText = cutiSakit;
+
+            const donut = document.getElementById('donut-chart');
+            if (totalHari === 0) {
+                donut.style.background = `conic-gradient(#e2e8f0 0% 100%)`;
+            } else {
+                const p1 = (hadir / totalHari) * 100;
+                const p2 = p1 + (izin / totalHari) * 100;
+                const p3 = p2 + (cutiSakit / totalHari) * 100;
+                donut.style.background = `conic-gradient(var(--google-green) 0% ${p1}%, var(--google-blue) ${p1}% ${p2}%, #a142f4 ${p2}% ${p3}%, #e2e8f0 ${p3}% 100%)`;
+            }
+
+            const list = document.getElementById('aktivitas-list');
+            const recent = [...laporan].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 4);
+            list.innerHTML = '';
+            if(recent.length === 0) { list.innerHTML = '<p style="font-size:13px; color:var(--text-secondary);">Belum ada aktivitas.</p>'; return; }
+
+            recent.forEach(l => {
+                let icon = 'description', badgeClass = '', badgeText = '';
+                if (l.status === 'Hadir') { icon = 'check_circle'; badgeClass = 'hadir'; badgeText = 'Hadir'; }
+                else if (l.status === 'Izin' || l.status === 'Sakit') { icon = 'edit_document'; badgeClass = 'izin'; badgeText = 'Disetujui'; }
+
+                const tgl = new Date(l.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+                list.innerHTML += `
+                    <li class="activity-item">
+                        <div class="activity-icon"><span class="material-symbols-outlined">${icon}</span></div>
+                        <div class="activity-details">
+                            <div class="activity-title">${l.nama} <span class="badge ${badgeClass}">${badgeText}</span></div>
+                            <div class="activity-desc">${tgl} &bull; ${l.keterangan || '-'}</div>
+                        </div>
+                    </li>
+                `;
+            });
+        }
+
+        async function renderTabelUser() {
+            const tbody = document.getElementById('tabel-user-body');
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            tbody.innerHTML = '';
+            const users = await getUsers();
+            users.forEach(user => {
+                const roleBadge = user.role === 'superadmin' ? '<span class="badge tolak">Superadmin</span>' : '<span class="badge izin">User</span>';
+                const btnHapus = user.username === currentUser.username ? '-' : `<button class="btn btn-danger" style="padding:6px 12px; font-size:11px; border-radius: 6px;" onclick="hapusUser(${user.id})">Hapus</button>`;
+                tbody.innerHTML += `<tr><td>${user.nama}</td><td>${user.username}</td><td>${roleBadge}</td><td>${btnHapus}</td></tr>`;
+            });
+        }
+
+        async function tambahUser() {
+            const nama = document.getElementById('new-nama').value.trim();
+            const username = document.getElementById('new-username').value.trim();
+            const password = document.getElementById('new-password').value;
+            const role = document.getElementById('new-role').value;
+            if (!nama || !username || !password) { showToast("Semua kolom harus diisi!", 'error'); return; }
+
+            const users = await getUsers();
+            if (users.some(u => u.username === username)) { showToast("Username sudah digunakan!", 'error'); return; }
+
+            const { error } = await supabase.from('users').insert({ nama, username, password, role, foto: "" });
+            if (error) { showToast("Gagal menambah user!", 'error'); console.error(error); return; }
+
+            showToast(`User ${nama} berhasil ditambahkan!`, 'success');
+            document.getElementById('new-nama').value = '';
+            document.getElementById('new-username').value = '';
+            document.getElementById('new-password').value = '';
+            await renderTabelUser();
+        }
+
+        async function hapusUser(id) {
+            if (!confirm("Yakin ingin menghapus user ini?")) return;
+            const { error } = await supabase.from('users').delete().eq('id', id);
+            if (error) { showToast("Gagal menghapus user!", 'error'); return; }
+            await renderTabelUser();
+            showToast("User berhasil dihapus", 'success');
+        }
+
+        // ================= LAPORAN =================
+        async function getFilteredLaporan() {
+            const fUser = document.getElementById('filter-user').value;
+            const fStart = document.getElementById('filter-start').value;
+            const fEnd = document.getElementById('filter-end').value;
+            const fStatus = document.getElementById('filter-status').value;
+
+            let query = supabase.from('laporan').select('*');
+            if (fUser !== 'all') query = query.eq('username', fUser);
+            if (fStart) query = query.gte('tanggal', fStart);
+            if (fEnd) query = query.lte('tanggal', fEnd);
+            if (fStatus !== 'all') query = query.eq('status', fStatus);
+
+            const { data, error } = await query.order('tanggal', { ascending: false });
+            if (error) { console.error(error); return []; }
+            return (data || []).map(mapLaporan);
+        }
+
+        async function renderLaporan() {
+            const laporan = await getFilteredLaporan();
+            const fStart = document.getElementById('filter-start').value;
+            const fEnd = document.getElementById('filter-end').value;
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const isSuperadmin = currentUser.role === 'superadmin';
+
+            const tbody = document.getElementById('tabel-laporan-body');
+            tbody.innerHTML = '';
+            if (laporan.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">Tidak ada data ditemukan.</td></tr>';
+            } else {
+                laporan.forEach(l => {
+                    const tglFormat = new Date(l.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+                    const fotoHtml = l.foto
+                        ? `<img src="${l.foto}" class="foto-wajah-thumb" onclick="lihatFotoPenuh('${l.foto}')" title="Lihat Foto">`
+                        : '<span style="color:var(--text-secondary); font-size:11px;">-</span>';
+
+                    const aksiHtml = isSuperadmin
+                        ? `<button class="btn btn-danger" style="padding:6px 12px; font-size:11px; border-radius:6px;" onclick="hapusAbsen(${l.id})">
+                               <span class="material-symbols-outlined" style="font-size:14px; vertical-align:middle;">delete</span> Hapus
+                           </button>`
+                        : '-';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${tglFormat}</td>
+                            <td>${l.nama}</td>
+                            <td>${fotoHtml}</td>
+                            <td><strong>${l.status}</strong></td>
+                            <td>${l.jamMasuk || '-'}</td>
+                            <td>${l.jamPulang || '-'}</td>
+                            <td>${l.keterangan || '-'}</td>
+                            <td>${aksiHtml}</td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById('print-header').style.display = 'block';
+            document.getElementById('print-periode').innerText = `Periode: ${fStart} s/d ${fEnd}`;
+        }
+
+        async function hapusAbsen(id) {
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+            if (user.role !== 'superadmin') {
+                showToast("Hanya Superadmin yang dapat menghapus data absen!", "error");
+                return;
+            }
+            if (!confirm("Yakin ingin menghapus data absen ini? Tindakan ini tidak dapat dibatalkan.")) return;
+
+            const { data, error } = await supabase.from('laporan').delete().eq('id', id).select().maybeSingle();
+            if (error) { showToast("Gagal menghapus data!", "error"); console.error(error); return; }
+
+            await renderLaporan();
+            await renderDashboardSuperadmin();
+            showToast(`Data absen berhasil dihapus.`, 'success');
+        }
+
+        function lihatFotoPenuh(base64) {
+            const win = window.open();
+            win.document.write(`<body style="margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:#000;"><img src="${base64}" style="max-width:100%; max-height:100%;"></body>`);
+        }
+
+        function cetakPDF() { window.print(); showToast("Menyiapkan dokumen PDF...", "info"); }
+
+        async function downloadCSV() {
+            const laporan = await getFilteredLaporan();
+            if (laporan.length === 0) { showToast("Tidak ada data untuk diekspor!", "error"); return; }
+
+            let csvContent = "Tanggal,Nama,Username,Status,Jam Masuk,Jam Pulang,Keterangan\n";
+            laporan.forEach(l => {
+                const bersihkan = (str) => str ? `"${str.toString().replace(/"/g, '""')}"` : '""';
+                csvContent += `${bersihkan(l.tanggal)},${bersihkan(l.nama)},${bersihkan(l.username)},${bersihkan(l.status)},${bersihkan(l.jamMasuk || '-')},${bersihkan(l.jamPulang || '-')},${bersihkan(l.keterangan || '-')}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Laporan_Absensi_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("File CSV berhasil diunduh!", "success");
+        }
+
+        async function renderTabelLembur() {
+            const tbody = document.getElementById('tabel-lembur-body');
+            const lembur = await getLembur();
+            tbody.innerHTML = '';
+            if(lembur.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada pengajuan lembur.</td></tr>'; return; }
+
+            lembur.forEach(l => {
+                const tgl = new Date(l.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                let badge = '', aksi = '';
+                if (l.status === 'Pending') {
+                    badge = '<span class="badge pending">Pending</span>';
+                    aksi = `<button class="btn btn-success" style="padding:6px 12px; font-size:11px; border-radius: 6px;" onclick="verifikasiLembur(${l.id}, 'Disetujui')">Setujui</button> <button class="btn btn-danger" style="padding:6px 12px; font-size:11px; border-radius: 6px;" onclick="verifikasiLembur(${l.id}, 'Ditolak')">Tolak</button>`;
+                } else if (l.status === 'Disetujui') {
+                    badge = '<span class="badge hadir">Disetujui</span>'; aksi = '-';
+                } else {
+                    badge = '<span class="badge tolak">Ditolak</span>'; aksi = '-';
+                }
+                tbody.innerHTML += `<tr><td>${tgl}</td><td>${l.nama}</td><td>${l.durasi}</td><td>${l.keterangan}</td><td>${badge}</td><td>${aksi}</td></tr>`;
+            });
+        }
+
+        async function verifikasiLembur(id, statusBaru) {
+            const { error } = await supabase.from('lembur').update({ status: statusBaru }).eq('id', id);
+            if (error) { showToast("Gagal memverifikasi!", 'error'); console.error(error); return; }
+
+            await renderTabelLembur();
+            await renderDashboardSuperadmin();
+            showToast(`Lembur berhasil di${statusBaru.toLowerCase()}`, statusBaru === 'Disetujui' ? 'success' : 'error');
+        }
+
+        // ================= KALENDER =================
+        let currentCalDate = new Date();
+
+        async function renderKalender() {
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+            const laporan = await getLaporan();
+
+            const month = currentCalDate.getMonth();
+            const year = currentCalDate.getFullYear();
+
+            const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            document.getElementById('kalender-bulan-tahun').innerHTML = `${namaBulan[month]} <span style="color:var(--google-blue)">${year}</span>`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const grid = document.getElementById('calendar-grid');
+
+            let startDay = firstDay === 0 ? 6 : firstDay - 1;
+
+            while (grid.children.length > 7) { grid.removeChild(grid.lastChild); }
+
+            for (let i = 0; i < startDay; i++) {
+                grid.appendChild(document.createElement('div')).className = 'cal-day empty';
+            }
+
+            let stats = { Hadir: 0, Izin: 0, Cuti: 0, Sakit: 0 };
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'cal-day';
+
+                const dayOfWeek = new Date(year, month, d).getDay();
+                if (dayOfWeek === 0 || dayOfWeek === 6) dayDiv.style.color = 'var(--google-red)';
+
+                if (d === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()) dayDiv.classList.add('today');
+
+                let holidayText = '';
+                if (hariLiburNasional[dateStr]) {
+                    dayDiv.classList.add('holiday');
+                    holidayText = `<div class="holiday-text">${hariLiburNasional[dateStr]}</div>`;
+                }
+
+                let dataHariIni = user.role === 'superadmin'
+                    ? laporan.filter(l => l.tanggal === dateStr)
+                    : laporan.filter(l => l.username === user.username && l.tanggal === dateStr);
+
+                let markers = '';
+                if (dataHariIni.length > 0) {
+                    markers = '<div class="cal-markers">';
+                    dataHariIni.forEach(l => {
+                        stats[l.status] = (stats[l.status] || 0) + 1;
+                        let color = '';
+                        if (l.status === 'Hadir') color = 'var(--google-green)';
+                        else if (l.status === 'Izin') color = 'var(--google-blue)';
+                        else if (l.status === 'Cuti') color = '#a142f4';
+                        else if (l.status === 'Sakit') color = 'var(--google-yellow)';
+                        markers += `<span class="cal-dot" style="background:${color};" title="${l.status}"></span>`;
+                    });
+                    markers += '</div>';
+                }
+
+                dayDiv.innerHTML = `<div class="date-num">${d}</div>${holidayText}${markers}`;
+                grid.appendChild(dayDiv);
+            }
+
+            document.getElementById('cal-stat-masuk').innerText = stats.Hadir;
+            document.getElementById('cal-stat-izin').innerText = stats.Izin;
+            document.getElementById('cal-stat-cuti').innerText = stats.Cuti;
+            document.getElementById('cal-stat-sakit').innerText = stats.Sakit;
+        }
+
+        function ubahBulanKalender(offset) {
+            currentCalDate.setMonth(currentCalDate.getMonth() + offset);
+            renderKalender();
+        }
+
+        function resetKalenderBulanIni() {
+            currentCalDate = new Date();
+            renderKalender();
+        }
+
+        // ================= USER MOBILE =================
+        async function inisialisasiUserMobile() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date();
+            const todayISO = today.toISOString().split('T')[0];
+            document.getElementById('tanggal-sekarang').innerText = today.toLocaleDateString('id-ID', options);
+
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+            const laporan = await getLaporan();
+            const izinHariIni = laporan.find(l => l.username === user.username && l.tanggal === todayISO && (l.status === 'Sakit' || l.status === 'Izin'));
+
+            document.getElementById('waktu-masuk').innerText = "--:--";
+            document.getElementById('waktu-pulang').innerText = "--:--";
+            document.getElementById('waktu-masuk').classList.add('empty');
+            document.getElementById('waktu-pulang').classList.add('empty');
+            document.getElementById('btn-masuk').innerHTML = '<span class="material-symbols-outlined" style="font-size: 18px;">photo_camera</span> CHECK IN';
+            document.getElementById('btn-masuk').disabled = false;
+            document.getElementById('btn-masuk').style.background = "var(--google-blue)";
+            document.getElementById('btn-pulang').innerHTML = '<span class="material-symbols-outlined" style="font-size: 18px;">photo_camera</span> CHECK OUT';
+            document.getElementById('btn-pulang').disabled = true;
+            document.getElementById('btn-pulang').style.background = "#f1f3f4";
+            document.getElementById('btn-pulang').style.color = "var(--text-secondary)";
+            document.getElementById('box-status-izin').style.display = 'none';
+            document.getElementById('rekomendasi-waktu').style.display = 'block';
+
+            if (hariLiburNasional[todayISO]) {
+                document.getElementById('rekomendasi-waktu').innerHTML = `<span style="color:var(--google-red); font-weight:bold;">⚠️ Hari Libur: ${hariLiburNasional[todayISO]}</span>`;
+            } else {
+                document.getElementById('rekomendasi-waktu').innerText = "Batas Check-In: 05:00 - 22:00 WIB";
+            }
+
+            if (izinHariIni) {
+                document.getElementById('box-status-izin').style.display = 'block';
+                document.getElementById('text-status-izin').innerText = izinHariIni.status.toUpperCase();
+                document.getElementById('rekomendasi-waktu').style.display = 'none';
+                document.getElementById('btn-masuk').innerText = "TIDAK DAPAT CHECK IN";
+                document.getElementById('btn-masuk').disabled = true;
+                document.getElementById('btn-masuk').style.background = "#e2e8f0";
+            } else {
+                const absen = laporan.find(l => l.username === user.username && l.tanggal === todayISO && l.status === 'Hadir');
+                if (absen) {
+                    document.getElementById('waktu-masuk').innerText = absen.jamMasuk;
+                    document.getElementById('waktu-masuk').classList.remove('empty');
+                    document.getElementById('btn-masuk').innerText = "SUDAH MASUK";
+                    document.getElementById('btn-masuk').disabled = true;
+                    document.getElementById('btn-masuk').style.background = "var(--google-green)";
+
+                    if (absen.jamPulang) {
+                        document.getElementById('waktu-pulang').innerText = absen.jamPulang;
+                        document.getElementById('waktu-pulang').classList.remove('empty');
+                        document.getElementById('btn-pulang').innerText = "SUDAH PULANG";
+                        document.getElementById('btn-pulang').disabled = true;
+                        document.getElementById('btn-pulang').style.background = "#f1f3f4";
+                    } else {
+                        document.getElementById('btn-pulang').disabled = false;
+                        document.getElementById('btn-pulang').style.background = "var(--google-red)";
+                        document.getElementById('btn-pulang').style.color = "white";
+                    }
+                }
+            }
+
+            // Peta
+            const mapContainer = document.getElementById('map-container');
+            const statusLokasi = document.getElementById('status-lokasi');
+            let lat = -6.2088, long = 106.8456;
+
+            function updateMap(latitude, longitude) {
+                const bbox = `${longitude - 0.005}%2C${latitude - 0.005}%2C${longitude + 0.005}%2C${latitude + 0.005}`;
+                mapContainer.innerHTML = `<iframe scrolling="no" marginheight="0" marginwidth="0" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${latitude}%2C${longitude}"></iframe>`;
+            }
+
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(
+                    (pos) => {
+                        lat = pos.coords.latitude; long = pos.coords.longitude;
+                        statusLokasi.innerHTML = `📍 Lokasi: ${lat.toFixed(4)}, ${long.toFixed(4)}`;
+                        statusLokasi.style.color = "var(--google-green)";
+                        updateMap(lat, long);
+                    },
+                    () => {
+                        statusLokasi.innerHTML = `⚠️ GPS tidak aktif, gunakan lokasi default.`;
+                        statusLokasi.style.color = "var(--google-red)";
+                        updateMap(lat, long);
+                    },
+                    { enableHighAccuracy: true }
+                );
+            } else {
+                statusLokasi.innerHTML = "Browser tidak mendukung GPS.";
+                updateMap(lat, long);
+            }
+            window.lokasiLat = () => lat; window.lokasiLong = () => long;
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // ================= USER NAVIGATION =================
+        function bukaRiwayatKehadiran() {
+            document.getElementById('user-view-dashboard').style.display = 'none';
+            document.getElementById('view-riwayat-kehadiran').style.display = 'block';
+            const now = new Date();
+            document.getElementById('filter-bulan-user').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            renderRiwayatKehadiranUser();
+        }
+
+        async function renderRiwayatKehadiranUser() {
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+            const filterMonth = document.getElementById('filter-bulan-user').value;
+
+            let query = supabase.from('laporan').select('*').eq('username', user.username);
+            if (filterMonth) query = query.like('tanggal', `${filterMonth}%`);
+
+            const { data, error } = await query.order('tanggal', { ascending: false });
+            const laporan = (data || []).map(mapLaporan);
+
+            const tbody = document.getElementById('tabel-riwayat-user');
+            tbody.innerHTML = '';
+
+            if (laporan.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Tidak ada data.</td></tr>';
+            } else {
+                laporan.forEach(l => {
+                    const tglFormat = new Date(l.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                    let badgeClass = l.status === 'Hadir' ? 'hadir' : (l.status === 'Izin' ? 'izin' : 'tolak');
+                    const fotoHtml = l.foto
+                        ? `<img src="${l.foto}" class="foto-wajah-thumb" onclick="lihatFotoPenuh('${l.foto}')">`
+                        : '-';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${tglFormat}</td>
+                            <td><span class="badge ${badgeClass}">${l.status}</span></td>
+                            <td>${fotoHtml}</td>
+                            <td>${l.jamMasuk || '-'}</td>
+                            <td>${l.jamPulang || '-'}</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function bukaPengajuanIzin() {
+            document.getElementById('user-view-dashboard').style.display = 'none';
+            document.getElementById('view-pengajuan-izin').style.display = 'block';
+            document.getElementById('izin-tanggal').value = new Date().toISOString().split('T')[0];
+        }
+
+        function bukaPengajuanLembur() {
+            document.getElementById('user-view-dashboard').style.display = 'none';
+            document.getElementById('view-pengajuan-lembur').style.display = 'block';
+            document.getElementById('lembur-tanggal').value = new Date().toISOString().split('T')[0];
+        }
+
+        function kembaliKeDashboardUser() {
+            document.getElementById('view-pengajuan-izin').style.display = 'none';
+            document.getElementById('view-pengajuan-lembur').style.display = 'none';
+            document.getElementById('view-riwayat-kehadiran').style.display = 'none';
+            document.getElementById('user-view-dashboard').style.display = 'block';
+        }
+
+        async function kirimPengajuan() {
+            const jenis = document.getElementById('izin-jenis').value;
+            const tanggal = document.getElementById('izin-tanggal').value;
+            const ket = document.getElementById('izin-keterangan').value.trim();
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+
+            if (!tanggal || !ket) { showToast("Lengkapi data pengajuan!", "error"); return; }
+
+            const { data: existing } = await supabase
+                .from('laporan')
+                .select('id')
+                .eq('username', user.username)
+                .eq('tanggal', tanggal)
+                .maybeSingle();
+
+            if (existing) {
+                showToast("Anda sudah memiliki data di tanggal tersebut!", "error");
+                return;
+            }
+
+            const { error } = await supabase.from('laporan').insert({
+                tanggal,
+                username: user.username,
+                nama: user.nama,
+                status: jenis,
+                jam_masuk: null,
+                jam_pulang: null,
+                keterangan: ket,
+                foto: ""
+            });
+
+            if (error) { showToast("Gagal mengirim pengajuan!", "error"); console.error(error); return; }
+
+            showToast(`Pengajuan ${jenis} berhasil dikirim!`, "success");
+            kembaliKeDashboardUser();
+            await inisialisasiUserMobile();
+        }
+
+        async function kirimPengajuanLembur() {
+            const tanggal = document.getElementById('lembur-tanggal').value;
+            const durasi = document.getElementById('lembur-durasi').value;
+            const ket = document.getElementById('lembur-keterangan').value.trim();
+            const user = JSON.parse(localStorage.getItem("currentUser"));
+
+            if (!tanggal || !durasi || !ket) { showToast("Lengkapi data lembur!", "error"); return; }
+
+            const { error } = await supabase.from('lembur').insert({
+                tanggal,
+                username: user.username,
+                nama: user.nama,
+                durasi: `${durasi} Jam`,
+                keterangan: ket,
+                status: "Pending"
+            });
+
+            if (error) { showToast("Gagal mengirim lembur!", "error"); console.error(error); return; }
+
+            showToast("Pengajuan lembur berhasil dikirim!", "success");
+            kembaliKeDashboardUser();
+            await inisialisasiUserMobile();
+        }
+    </script>
+</body>
+</html>
